@@ -1,52 +1,41 @@
-import React from 'react'
-import { socket } from "./socket.js"
-import { useEffect } from 'react'
-import { useState } from 'react'
-
+import { useEffect } from "react";
+import { socket } from "./lib/socket.js";
+import { useSelector } from "react-redux";
+import AppRoutes from "./routes/AppRoutes.jsx";
 
 const App = () => {
-console.log("rendering...");
 
-  const [value, setValue] = useState("")
+    const { isAuthenticated, loading } = useSelector(
+        state => state.auth
+    );
 
-  
-    const handleClick = () => {
-      // console.log(value)
-      socket.emit("client", value)
-      setValue("")
-    }
+    useEffect(() => {
 
-  useEffect(() => {
+        if (loading || !isAuthenticated) return;
 
+        function handleConnect() {
+            console.log("Socket connected:", socket.id);
+        }
 
-    function connect() {
-      console.log("connected", socket.id)
-    }
+        function handleError(error) {
+            console.log("Socket error:", error.message);
+        }
 
-    socket.on("connect", connect)
-    
+        socket.on("connect", handleConnect);
+        socket.on("connect_error", handleError);
 
-    socket.on("backend", (msg) => console.log(msg))
-    
-    return () => {
-      socket.off("connect", connect)
-    }
+        socket.connect();
 
+        return () => {
+            socket.off("connect", handleConnect);
+            socket.off("connect_error", handleError);
 
-  }, [])
+            socket.disconnect();
+        };
 
+    }, [isAuthenticated, loading]);
 
+    return <AppRoutes />;
+};
 
-  return (
-    <div>
-      <input 
-      type="text" 
-      placeholder='type...'
-      onChange={(e) => setValue(e.target.value)}
-      />
-      <button onClick={handleClick}>send</button>
-    </div>
-  )
-}
-
-export default App
+export default App;

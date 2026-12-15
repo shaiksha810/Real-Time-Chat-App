@@ -1,17 +1,10 @@
 import jwt from "jsonwebtoken";
-import { parseCookie } from "cookie";
 
 export function socketAuth(socket, next) {
 
     try {
 
-        const cookies = parseCookie(socket.handshake.headers.cookie || "");
-        console.log("cookies:", cookies);
-        
-        
-        const token = cookies.accessToken;
-        console.log("token:", token);
-        
+        const token = socket.handshake.auth.token;
         
         if (!token) {
             return next(new Error("Unauthorized"));

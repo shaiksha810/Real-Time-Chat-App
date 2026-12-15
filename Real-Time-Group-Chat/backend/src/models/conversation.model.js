@@ -33,10 +33,26 @@ const conversationSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Message",
         default: null
+    },
+    privateKey: {
+        type: String,
+        required: function () {
+            return this.type === "private";
+        }
     }
 }, { timestamps: true })
 
-conversationSchema.index({ members: 1 });
+
+conversationSchema.index(
+    { privateKey: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            type: "private"
+        }
+    }
+);
+
 
 const conversationModel = mongoose.model("Conversation", conversationSchema)
 export default conversationModel

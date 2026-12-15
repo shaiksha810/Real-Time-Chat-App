@@ -15,5 +15,12 @@ export async function updateRefreshToken(id, token, expectedToken) {
 
 
 export async function findUserByEmail(email) {
+
   return userModel.findOne({ email }).select('+password').exec();
+
+}
+
+
+export async function findUserByIdWithRefreshToken(id) {
+  return userModel.findById(id).select('+refreshToken').exec();
 }
