@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import toast from "react-hot-toast";
-import { loginUser } from "../services/auth.service.js";
+import { loginUser } from "../../chat/services/auth.service.js";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../authSlice.js";
 

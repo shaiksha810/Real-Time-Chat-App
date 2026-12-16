@@ -4,7 +4,7 @@ import Register from '../features/auth/pages/Register'
 import Login from '../features/auth/pages/Login'
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { refreshSession } from "../features/auth/services/auth.service.js";
+import { refreshSession } from "../features/chat/services/auth.service.js";
 import { clearCredentials, setLoading } from "../features/auth/authSlice.js"
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import PublicRoute from "./PublicRoute.jsx";

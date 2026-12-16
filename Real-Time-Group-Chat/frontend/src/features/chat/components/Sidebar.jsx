@@ -1,19 +1,10 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-
-import {
-    MessageCircle,
-    Users,
-    CircleUserRound,
-    Settings,
-    LogOut
-} from "lucide-react";
-
+import { MessageCircle, LogOut } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { logoutUser } from "../../auth/services/auth.service.js";
+import { logoutUser } from "../services/auth.service.js";
 import { clearChat } from "../chatSlice.js";
-
 
 const Sidebar = () => {
 
@@ -24,7 +15,6 @@ const Sidebar = () => {
     );
 
     const [loggingOut, setLoggingOut] = useState(false);
-
 
     async function handleLogout() {
 
@@ -52,56 +42,18 @@ const Sidebar = () => {
             setLoggingOut(false);
 
         }
-
     }
-
 
     return (
 
         <aside className="w-16 shrink-0 bg-[#202c33] flex flex-col items-center py-5 border-r border-[#34454e]">
 
+            <MessageCircle
+                size={26}
+                className="text-[#25d366]"
+            />
 
-            <div className="flex flex-col gap-7">
-
-                <button title="Chats">
-
-                    <MessageCircle
-                        className="text-[#25d366] cursor-pointer"
-                    />
-
-                </button>
-
-
-                <button title="Groups">
-
-                    <Users
-                        className="text-[#8696a0] cursor-pointer hover:text-white"
-                    />
-
-                </button>
-
-
-                <button title="Profile">
-
-                    <CircleUserRound
-                        className="text-[#8696a0] cursor-pointer hover:text-white"
-                    />
-
-                </button>
-
-            </div>
-
-
-            <div className="mt-auto flex flex-col items-center gap-7">
-
-                <button title="Settings">
-
-                    <Settings
-                        className="text-[#8696a0] cursor-pointer hover:text-white"
-                    />
-
-                </button>
-
+            <div className="mt-auto flex flex-col items-center gap-6">
 
                 <button
                     title="Logout"
@@ -109,11 +61,8 @@ const Sidebar = () => {
                     disabled={loggingOut}
                     className="cursor-pointer text-[#8696a0] hover:text-red-400 disabled:opacity-40"
                 >
-
                     <LogOut />
-
                 </button>
-
 
                 <div
                     title={currentUser?.name}

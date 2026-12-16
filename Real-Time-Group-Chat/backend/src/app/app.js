@@ -6,6 +6,8 @@ import { socketAuth } from "../middlewares/socketAuth.middleware.js"
 import cookieParser from "cookie-parser"
 import userRouter from "../routes/user.routes.js"
 import conversationRouter from "../routes/conversation.route.js";
+import { registerConversationEvents } from "../sockets/conversation.socket.js";
+import { registerMessageEvents } from "../sockets/message.socket.js";
 
 
 const app = express()
@@ -19,17 +21,21 @@ app.use(cookieParser())
 const io = new Server(httpServer);
 io.use(socketAuth);
 
+
 io.on("connection", (socket) => {
+    
+    const userId = socket.data.userId;
+    socket.join(`user:${userId}`);
+    console.log("User connected:", userId);
+    registerConversationEvents(socket);
 
-    const userId = socket.data.userId
-    socket.join(`user:${userId}`)
-    console.log("Connected:", userId);
-
+    // New handler
+    registerMessageEvents(io, socket);
     socket.on("disconnect", () => {
-        console.log("Disconnected:", userId);
+        console.log("User disconnected:", userId);
     });
+});
 
-})
 
 
 app.use("/api", authRouter)

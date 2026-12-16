@@ -1,5 +1,8 @@
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { MessageCircle } from "lucide-react";
+
+import { socket } from "../../../lib/socket.js";
 
 import Sidebar from "../components/Sidebar.jsx";
 import ChatList from "../components/ChatList.jsx";
@@ -14,66 +17,120 @@ const ChatPage = () => {
         state => state.chat.activeConversation
     );
 
+    const conversationId = activeConversation?._id;
+
+
+    // Manage conversation room
+
+    useEffect(() => {
+
+        if (!conversationId) return;
+
+        let cancelled = false;
+
+
+        function joinConversation() {
+
+            socket.timeout(5000).emit(
+
+                "join_conversation",
+
+                { conversationId },
+
+                (error, response) => {
+
+                    if (cancelled) return;
+
+                    if (error) {
+
+                        console.log("Room join timed out");
+
+                        return;
+
+                    }
+
+                    if (!response?.success) {
+
+                        console.log(response?.message);
+
+                        return;
+
+                    }
+
+                    console.log(
+                        "Room joined:",
+                        response.conversationId
+                    );
+
+                }
+
+            );
+
+        }
+
+
+        socket.on("connect", joinConversation);
+
+
+        if (socket.connected) {
+
+            joinConversation();
+
+        }
+
+
+        return () => {
+
+            cancelled = true;
+
+            socket.off("connect", joinConversation);
+
+            if (socket.connected) {
+
+                socket.emit("leave_conversation", {
+                    conversationId
+                });
+
+            }
+
+        };
+
+    }, [conversationId]);
+
 
     return (
 
         <div className="h-dvh flex bg-[#0b141a] text-[#e9edef] overflow-hidden">
 
-
             <Sidebar />
-
 
             <ChatList />
 
-
-            <main className="flex-1 min-w-0 flex flex-col">
-
+            <main className="flex-1 min-w-0 min-h-0 flex flex-col">
 
                 {activeConversation ? (
 
                     <>
-
                         <ChatHeader />
 
-                        <MessageList />
+                        <MessageList key={conversationId} />
 
-                        <MessageInput
-                            key={activeConversation._id}
-                        />
-
+                        <MessageInput key={conversationId} />
                     </>
 
                 ) : (
 
-                    <div className="flex-1 flex flex-col items-center justify-center gap-4 text-[#8696a0] px-6">
-
-                        <MessageCircle
-                            size={80}
-                            strokeWidth={1}
-                        />
-
-                        <h2 className="text-3xl font-light text-[#e9edef]">
-                            Mini WhatsApp
-                        </h2>
-
-                        <p className="text-sm text-center">
-                            Select a conversation to start chatting.
-                        </p>
-
-                        <p className="text-xs text-center">
-                            Search for your friends using their email address.
-                        </p>
-
+                    <div className="flex-1 flex items-center justify-center">
+                        Select a conversation
                     </div>
 
                 )}
 
-
             </main>
-
         </div>
 
     );
+
 };
 
 export default ChatPage;

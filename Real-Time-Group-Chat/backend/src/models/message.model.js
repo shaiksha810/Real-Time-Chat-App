@@ -18,13 +18,13 @@ const messageSchema = new mongoose.Schema({
         required: true
     },
     messageType: {
-    type: String,
-    enum: ["text", "image", "video", "file"],
-    default: "text"
+        type: String,
+        enum: ["text", "image", "video", "file"],
+        default: "text"
     },
     readBy: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User"
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User"
     }]
 }, { timestamps: true })
 

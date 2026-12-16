@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { Search, MessageCircle, LoaderCircle } from "lucide-react";
-import { searchUserByEmail } from "../../auth/services/auth.service.js";
+import { searchUserByEmail } from "../../chat/services/user.service.js";
 import { createPrivateConversation, getConversations} from "../../chat/services/conversation.service.js";
 import { addConversation, setActiveConversation} from "../../chat/chatSlice.js";
 

@@ -1,17 +1,11 @@
-import { Check, CheckCheck } from "lucide-react";
+import { Check } from "lucide-react";
 
 const MessageBubble = ({ message }) => {
 
-    const {
-        content,
-        isMine,
-        time,
-        isRead
-    } = message;
+    const { content, isMine, time } = message;
 
     return (
-
-        <div className={`flex ${
+        <div className={`flex w-full shrink-0 ${
             isMine ? "justify-end" : "justify-start"
         }`}>
 
@@ -21,7 +15,7 @@ const MessageBubble = ({ message }) => {
                     : "bg-[#202c33] rounded-tl-none"
             }`}>
 
-                <p className="text-sm wrap-break-word whitespace-pre-wrap">
+                <p className="text-sm break-words whitespace-pre-wrap">
                     {content}
                 </p>
 
@@ -32,23 +26,7 @@ const MessageBubble = ({ message }) => {
                     </span>
 
                     {isMine && (
-
-                        isRead ? (
-
-                            <CheckCheck
-                                size={15}
-                                className="text-sky-400"
-                            />
-
-                        ) : (
-
-                            <Check
-                                size={15}
-                                className="text-[#aebac1]"
-                            />
-
-                        )
-
+                        <Check size={15} className="text-[#aebac1]" />
                     )}
 
                 </div>
@@ -56,7 +34,6 @@ const MessageBubble = ({ message }) => {
             </div>
 
         </div>
-
     );
 };
 

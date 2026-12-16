@@ -1,10 +1,32 @@
 import { Router } from "express";
+
 import { requireAuth } from "../middlewares/auth.middleware.js";
-import { createPrivateConversation, getConversations } from "../controllers/conversation.controller.js";
 
-const conversationRouter = Router();
+import {
+    createPrivateConversation,
+    getConversations
+} from "../controllers/conversation.controller.js";
 
-conversationRouter.post( "/conversations/private", requireAuth, createPrivateConversation );
-conversationRouter.get( "/conversations", requireAuth, getConversations );
+import { getMessages } from "../controllers/message.controller.js";
 
-export default conversationRouter;
+const router = Router();
+
+router.post(
+    "/conversations/private",
+    requireAuth,
+    createPrivateConversation
+);
+
+router.get(
+    "/conversations",
+    requireAuth,
+    getConversations
+);
+
+router.get(
+    "/conversations/:conversationId/messages",
+    requireAuth,
+    getMessages
+);
+
+export default router;

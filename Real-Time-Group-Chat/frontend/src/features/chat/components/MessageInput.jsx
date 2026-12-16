@@ -1,10 +1,24 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { Smile, Paperclip, Send } from "lucide-react";
+
+import {
+    Smile,
+    Paperclip,
+    Send,
+    LoaderCircle
+} from "lucide-react";
+
+import toast from "react-hot-toast";
+
+import { socket } from "../../../lib/socket.js";
+
 
 const MessageInput = () => {
 
     const [message, setMessage] = useState("");
+
+    const [sending, setSending] = useState(false);
+
 
     const activeConversation = useSelector(
         state => state.chat.activeConversation
@@ -17,20 +31,76 @@ const MessageInput = () => {
 
         const content = message.trim();
 
-        if (!content || !activeConversation) return;
+
+        if (
+            !content ||
+            !activeConversation ||
+            sending
+        ) return;
+
+
+        if (!socket.connected) {
+
+            toast.error("Socket is not connected");
+
+            return;
+
+        }
 
 
         const messageData = {
+
             conversationId: activeConversation._id,
+
             content,
+
             messageType: "text"
+
         };
 
 
-        console.log("Message data:", messageData);
+        setSending(true);
 
 
-        setMessage("");
+        socket.timeout(5000).emit(
+
+            "send_message",
+
+            messageData,
+
+            (error, response) => {
+
+                setSending(false);
+
+
+                if (error) {
+
+                    toast.error(
+                        "Message delivery not confirmed"
+                    );
+
+                    return;
+
+                }
+
+
+                if (!response?.success) {
+
+                    toast.error(
+                        response?.message ||
+                        "Failed to send message"
+                    );
+
+                    return;
+
+                }
+
+
+                setMessage("");
+
+            }
+
+        );
 
     }
 
@@ -54,6 +124,8 @@ const MessageInput = () => {
             <input
                 type="text"
                 value={message}
+                disabled={sending}
+                maxLength={2000}
                 onChange={e => setMessage(e.target.value)}
                 placeholder="Type a message"
                 autoComplete="off"
@@ -63,18 +135,34 @@ const MessageInput = () => {
 
             <button
                 type="submit"
-                disabled={!message.trim() || !activeConversation}
+                disabled={
+                    !message.trim() ||
+                    !activeConversation ||
+                    sending
+                }
                 aria-label="Send message"
                 className="text-[#25d366] cursor-pointer disabled:opacity-40"
             >
 
-                <Send size={23} />
+                {sending ? (
+
+                    <LoaderCircle
+                        size={23}
+                        className="animate-spin"
+                    />
+
+                ) : (
+
+                    <Send size={23} />
+
+                )}
 
             </button>
 
         </form>
 
     );
+
 };
 
 export default MessageInput;

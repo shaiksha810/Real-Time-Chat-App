@@ -1,8 +1,3 @@
-import {
-    MessageSquarePlus,
-    EllipsisVertical
-} from "lucide-react";
-
 import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 
@@ -13,10 +8,9 @@ import {
     setError
 } from "../chatSlice.js";
 
-// import { getConversations } from "../services/conversation.service.js";
+import { getConversations } from "../services/conversation.service.js";
 
 import UserSearch from "../../users/components/UserSearch.jsx";
-
 
 const ChatList = () => {
 
@@ -57,6 +51,8 @@ const ChatList = () => {
 
             } catch (error) {
 
+                console.error("Fetch conversations error:", error);
+
                 if (!cancelled) {
                     dispatch(setError(
                         error.response?.data?.message ||
@@ -88,87 +84,55 @@ const ChatList = () => {
 
             {/* Header */}
 
-            <div className="p-5 flex items-center justify-between">
+            <div className="p-5">
 
                 <h1 className="text-2xl font-bold">
                     Chats
                 </h1>
 
-                <div className="flex gap-4 text-[#8696a0]">
-
-                    <MessageSquarePlus className="cursor-pointer" />
-
-                    <EllipsisVertical className="cursor-pointer" />
-
-                </div>
-
             </div>
 
 
-            {/* User Search */}
+            {/* Search user */}
 
-            <div className="px-4">
+            <div className="px-4 pb-4">
+
                 <UserSearch />
-            </div>
-
-
-            {/* Filters */}
-
-            <div className="flex gap-2 p-4">
-
-                {["All", "Unread", "Groups"].map((filter, index) => (
-
-                    <button
-                        key={filter}
-                        className={`px-4 py-1 rounded-full text-sm cursor-pointer ${
-                            index === 0
-                                ? "bg-[#005c4b] text-[#25d366]"
-                                : "border border-[#34454e] text-[#8696a0]"
-                        }`}
-                    >
-                        {filter}
-                    </button>
-
-                ))}
 
             </div>
 
 
-            {/* Conversation List */}
+            {/* Conversations */}
 
             <div className="flex-1 overflow-y-auto">
 
 
-                {/* Loading State */}
-
                 {loading && (
-                    <p className="p-4 text-[#8696a0] text-sm">
+
+                    <p className="p-4 text-sm text-[#8696a0]">
                         Loading conversations...
                     </p>
+
                 )}
 
-
-                {/* Error State */}
 
                 {error && (
-                    <p className="p-4 text-red-400 text-sm">
+
+                    <p className="p-4 text-sm text-red-400">
                         {error}
                     </p>
+
                 )}
 
-
-                {/* Empty State */}
 
                 {!loading && !error && conversations.length === 0 && (
 
-                    <p className="p-4 text-[#8696a0] text-sm">
+                    <p className="p-4 text-sm text-[#8696a0]">
                         No conversations yet
                     </p>
 
                 )}
 
-
-                {/* Actual Conversations */}
 
                 {!loading && !error && conversations.map(conversation => {
 
@@ -176,9 +140,7 @@ const ChatList = () => {
                         member => member._id !== currentUserId
                     );
 
-                    const name = conversation.type === "group"
-                        ? conversation.name || "Group"
-                        : otherUser?.name || "Unknown user";
+                    const name = otherUser?.name || "Unknown user";
 
 
                     return (
@@ -200,14 +162,26 @@ const ChatList = () => {
 
                             {/* Avatar */}
 
-                            <div className="w-12 h-12 shrink-0 rounded-full bg-[#005c4b] flex items-center justify-center text-xl">
+                            <div className="w-12 h-12 shrink-0 rounded-full bg-[#005c4b] flex items-center justify-center text-xl overflow-hidden">
 
-                                {name[0]?.toUpperCase()}
+                                {otherUser?.avatar ? (
+
+                                    <img
+                                        src={otherUser.avatar}
+                                        alt={name}
+                                        className="w-full h-full object-cover"
+                                    />
+
+                                ) : (
+
+                                    name[0]?.toUpperCase()
+
+                                )}
 
                             </div>
 
 
-                            {/* Conversation Details */}
+                            {/* Conversation details */}
 
                             <div className="flex-1 min-w-0">
 

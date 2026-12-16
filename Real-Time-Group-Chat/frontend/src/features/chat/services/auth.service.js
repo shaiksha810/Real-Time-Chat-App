@@ -1,6 +1,6 @@
 import { api } from "../../../lib/axios.js";
 import { store } from "../../../store/store.js";
-import { clearCredentials, setCredentials } from "../authSlice.js";
+import { clearCredentials, setCredentials } from "../../auth/authSlice.js";
 
 export async function registerUser(data) {
     const response = await api.post("/auth/register", data);

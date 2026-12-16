@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import toast from "react-hot-toast";
-import { registerUser } from "../services/auth.service.js";
+import { registerUser } from "../../chat/services/auth.service.js";
 
 const Register = () => {
 
